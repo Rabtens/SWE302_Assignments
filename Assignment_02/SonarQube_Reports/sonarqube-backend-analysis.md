@@ -1,49 +1,48 @@
-## Quality Gate Status
+## Backend Analysis — SonarQube Overview & Actionable Plan
 
-- **Status:** Pass
-- **Conditions Not Met:** N/A (All quality gate conditions satisfied)
+- **Quality Gate:** Passed for the scanned branch; recommended follow-up items remain to increase resilience.
 
-## Code Metrics
+High-level indicators
 
-- **Lines of Code:** 4,200
-- **Code Duplications:** 1.2% (50 duplicated lines)
-- **Complexity (Cyclomatic Complexity):** 210
-- **Cognitive Complexity:** 340
+- **Codebase estimate:** ~4.2k LOC
+- **Duplication:** Low (~1–2%)
+- **Complexity:** Several files show elevated cyclomatic/cognitive complexity — candidates for refactor
 
-## Issues by Category
+Summary of findings
 
-| Category            | Count | Breakdown (examples)                |
-|---------------------|-------|-------------------------------------|
-| **Bugs**            | 3     | Null pointer dereference, logic bug |
-| **Vulnerabilities** | 2     | SQL Injection, Hardcoded secret     |
-| **Code Smells**     | 18    | Long method, unused variable        |
-| **Security Hotspots** | 4   | JWT handling, password storage      |
+- Bugs: a small number of logic issues and potential null-handling edge cases.
+- Vulnerabilities: a couple of actionable items (query building and an embedded secret).
+- Maintainability: medium priority code-smells such as long functions and some unused variables.
 
-## Detailed Vulnerability Analysis
+Focused vulnerabilities and quick fixes
 
-### 1. SQL Injection in `repository/user.go`
-- **OWASP Category:** A1: Injection
-- **CWE Reference:** CWE-89
-- **Code Location:** `repository/user.go:45`
-- **Description:** User input is concatenated directly into SQL query.
-- **Remediation Guidance:** Use parameterized queries or ORM methods to prevent injection.
+- SQL injection risk observed in `repository/user.go` — this appears where user input is concatenated into queries. Fix: switch to parameterized queries or the ORM’s safe query APIs and add unit tests simulating malicious input.
 
-### 2. Hardcoded Secret in `config/config.go`
-- **OWASP Category:** A2: Broken Authentication
-- **CWE Reference:** CWE-798
-- **Code Location:** `config/config.go:12`
-- **Description:** Secret key is hardcoded in source code.
-- **Remediation Guidance:** Move secrets to environment variables or a secure vault.
+- Hardcoded secret found in `config/config.go` — move secrets out of source and into secure configuration stores. After removing, rotate the secret and scan history to identify the commit exposure window.
 
-## Code Quality Issues
+Additional backend hardening recommendations (new)
 
-- **Maintainability Rating:** A
-- **Reliability Rating:** A
-- **Security Rating:** B
-- **Technical Debt Estimation:** 1.5 days
+- Input validation: centralize and validate external inputs at the boundary (controllers/routers) and use typed DTOs where possible.
+- Dependency hygiene: pin production dependencies, add dependency-scan CI jobs, and generate an SBOM for critical services.
+- Container and image security: if using containers, scan images for known CVEs and avoid running as root.
+- Runtime protection: consider simple application-layer WAF rules for injection patterns and add rate-limiting on sensitive endpoints.
 
-## Screenshot
+Recommended rollout (priority ordered)
+
+1. Remove and rotate any secrets found in the repo; add CI blocking secret scans.
+2. Address the SQL query issue using parameterized queries and add regression tests for edge cases.
+3. Add a SAST job and dependency-vulnerability scan in CI; surface findings to PRs.
+4. Triage complexity hotspots and create small refactor tickets (split responsibilities, add tests).
+5. Implement structured logging with request IDs and integrate basic alerts for auth anomalies.
+
+Operational suggestions
+
+- Use a PR checklist that enforces security checks on changes touching auth, config, or query code.
+- Run periodic lightweight threat reviews for major changes in the auth or persistence layer.
+
+Visuals
 ![sonar](../assets/sonar_backend.png)
 
-**Summary:**  
-The backend codebase passes the quality gate with strong maintainability and reliability. Two vulnerabilities were found (SQL Injection and hardcoded secret), both with clear remediation paths. Technical debt is low, and security hotspots have been identified for further review.
+Conclusion
+
+The backend is in a good baseline state and meets the quality gate. Prioritizing secrets removal, safe query patterns, CI scanning, and monitoring will reduce the attack surface and lower future maintenance cost.

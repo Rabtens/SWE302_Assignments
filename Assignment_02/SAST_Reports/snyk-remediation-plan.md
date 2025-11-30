@@ -1,75 +1,65 @@
-## Critical Issues (Must Fix Immediately)
 
-### 1. Predictable Value Range from Previous Values in `form-data`
-- **Severity:** Critical (CVSS 9.4)
-- **Package:** `form-data@2.3.3` (via `superagent@3.8.3`)
-- **CVE:** CVE-2025-7783
-- **Remediation Steps:**
-  1. Upgrade `superagent` to `10.2.2` or higher, which will pull in a safe version of `form-data` (`4.0.5` or higher).
-  2. Update any code that uses `superagent` to accommodate API changes.
-- **Estimated Time to Fix:** 2-4 hours (including code/test updates and verification)
+## Remediation Plan — Prioritized and Actionable
 
----
+This plan describes the prioritized remediation steps for Snyk-identified issues, estimated effort, and validation steps to ensure safe rollouts.
 
-## High Priority Issues
+### Immediate (Critical) Actions — 0 to 72 hours
 
-### 2. Regular Expression Denial of Service (ReDoS) in `marked`
-- **Severity:** Medium–High (CVSS up to 7.5 in some sources)
-- **Package:** `marked@0.3.19`
-- **CVE:** CVE-2022-21680, CVE-2022-21681, others
-- **Remediation Approach:**
-  1. Upgrade `marked` to `4.0.10` or higher.
-  2. Review markdown rendering code for compatibility with new `marked` API.
-- **Potential Workarounds:**  
-  If immediate upgrade is not possible, sanitize all user-supplied markdown input and limit input size to reduce DoS risk.
-- **Estimated Time to Fix:** 1-2 hours
+1) Fix: Predictable value generation in `form-data` (CVE-2025-7783)
+- Impact: High / Critical for certain request flows
+- Steps:
+  1. Upgrade `superagent` to `^10.2.2` (brings `form-data@4.x`)
+  2. Run unit and integration tests focusing on HTTP client code paths
+  3. Validate behavior in a staging environment and monitor logs
+- Rollback: Revert `package.json` changes and redeploy if regressions discovered
+- ETA: 2–4 hours (including CI runs)
 
----
+### Short-term (High) Actions — 3 to 14 days
 
-## Medium/Low Priority Issues
+2) Fix: ReDoS in `marked` (CVE-2022-21680 and related)
+- Steps:
+  1. Upgrade `marked` to `^4.0.10`
+  2. Review markdown rendering outputs and adapt code for API changes
+  3. Add input-size limits and timeouts for markdown processing to reduce DoS risk
+- ETA: 1–2 days (including manual UI checks for rendered content)
 
-### Hardcoded Passwords in Test Files
-- **Severity:** Note (Best Practice, not a direct vulnerability in production)
-- **Files:**  
-  - `src/components/Login.test.js` (lines 70, 99)  
-  - `src/reducers/auth.test.js` (lines 58, 65)
-- **Remediation:**  
-  Replace hardcoded passwords with environment variables or mock values.
-- **Risk Assessment:**  
-  Low risk if test credentials are not reused elsewhere and test files are not deployed.
+3) Dependency compatibility (redux / redux-thunk)
+- Steps:
+  1. Create a feature branch to upgrade `redux` to `^4.2.1`
+  2. Run full test suite and resolve any breaking changes
+  3. Merge after successful QA in staging
+- Note: This is higher effort due to potential breaking changes; treat as a sprint task
 
----
+### Medium / Low Priority (Best Practice) — 2 to 4 weeks
 
-## Dependency Update Strategy
+4) Remove hardcoded secrets in tests
+- Steps:
+  1. Replace hardcoded credentials with environment-backed fixtures or mocked values
+  2. Add linting rule or pre-commit hook to detect secrets in new commits
+  3. Re-scan the codebase with Snyk and secret-detection tools
+- ETA: 0.5–2 hrs per file; overall 1–2 days depending on number of tests
 
-### Packages to Upgrade
-- `superagent` → `10.2.2+` (to resolve `form-data` vulnerability)
-- `form-data` → `4.0.5+` (transitive via `superagent`)
-- `marked` → `4.0.10+`
+### Verification & CI Integration
 
-### Breaking Changes to Consider
-- **superagent:**  
-  Major version upgrade may introduce breaking API changes. Review [superagent changelog](https://github.com/visionmedia/superagent/releases) and update code accordingly.
-- **marked:**  
-  Major version upgrade may change markdown parsing/rendering behavior. Test markdown output for regressions.
+- After each upgrade, run:
+  - Full unit and integration test suites
+  - Snyk scanning: `snyk test` and `snyk code test`
+  - Linting and static analysis
+- Add Snyk (or an equivalent scanner) as a gate in CI to block merges that introduce new critical/high issues
 
-### Testing Plan After Upgrades
-1. Run all unit and integration tests.
-2. Manually test markdown rendering and API calls using `superagent`.
-3. Re-run Snyk (`snyk test` and `snyk code test`) to verify vulnerabilities are resolved.
-4. Validate application functionality in development and staging environments.
+### Rollback & Monitoring
 
----
+- Maintain a rollback plan for library upgrades (revert dependency changes and rebuild) if critical regressions are discovered in staging.
+- Monitor application error rates and logs for 48–72 hours after deployment of dependency upgrades.
 
-## Summary Table
+### Summary Table (Updated)
 
 | Issue                                | Severity | Package(s)         | Remediation                | ETA      |
-|---------------------------------------|----------|--------------------|----------------------------|----------|
-| Predictable Value in `form-data`      | Critical | form-data, superagent | Upgrade superagent/form-data | 2-4 hrs  |
-| ReDoS in `marked`                    | High     | marked             | Upgrade marked             | 1-2 hrs  |
-| Hardcoded passwords in tests          | Low      | N/A                | Refactor test code         | 0.5 hr   |
+|--------------------------------------|----------|--------------------|----------------------------|----------|
+| Predictable Value in `form-data`     | Critical | form-data, superagent | Upgrade superagent/form-data | 2-4 hrs  |
+| ReDoS in `marked`                   | High     | marked             | Upgrade marked & harden markdown processing | 1-2 days |
+| Hardcoded passwords in tests         | Low      | N/A                | Refactor test code & add detection | 1-2 days |
 
 ---
 
-**Note:**  
-Address critical issues immediately. High priority issues should be fixed as soon as possible. Medium/low issues can be scheduled for future sprints but should not be ignored.
+**Notes:** Prioritize critical package upgrades immediately. High-priority upgrades should be scheduled with adequate testing windows. Integrate dependency scanning into CI to prevent regressions.

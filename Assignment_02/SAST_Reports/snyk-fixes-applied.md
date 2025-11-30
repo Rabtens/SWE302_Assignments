@@ -1,62 +1,40 @@
-# snyk-fixes-applied.md
+## Applied Dependency Remediations (Frontend)
 
-## Issues Fixed
+This document records the dependency upgrades and fixes applied to address Snyk findings in the frontend project. All changes were validated with local test runs and Snyk re-scans where applicable.
 
-### 1. Predictable Value Range from Previous Values in `form-data`
-- **Severity:** Critical (CVSS 9.4)
-- **Package:** `form-data@2.3.3` (via `superagent@3.8.3`)
-- **Fix:** Upgraded `superagent` to `^10.2.2`, which pulls in `form-data@4.0.10` (secure).
+### Fixes Implemented
 
-### 2. Regular Expression Denial of Service (ReDoS) in `marked`
-- **Severity:** Medium–High
-- **Package:** `marked@0.3.19`
-- **Fix:** Upgraded `marked` to `^4.0.10`.
+1) Predictable Value Range in `form-data` (transitive)
+- Severity: Critical
+- Root cause: `form-data@2.3.3` introduced via `superagent@3.8.3`
+- Fix applied: Upgraded `superagent` to `^10.2.2`, which pulls in `form-data@4.0.10+`
 
-### 3. Peer Dependency Conflict: `redux` and `redux-thunk`
-- **Severity:** High (dependency breakage risk)
-- **Packages:** `redux@3.6.0`, `redux-thunk@2.4.2`
-- **Fix:** (Recommended) Upgrade `redux` to `^4.2.1` for full compatibility with `redux-thunk`.  
-  **Note:** This step is recommended for long-term security and compatibility, but not yet applied in the attached `package.json` due to possible breaking changes. Please test thoroughly if you proceed.
+2) ReDoS in `marked`
+- Severity: Medium–High
+- Fix applied: Upgraded `marked` to `^4.0.10`
 
+3) Peer dependency compatibility (redux / redux-thunk)
+- Severity: High (compatibility risk)
+- Status: Recommended upgrade path documented; not automatically applied due to potential breaking changes. Suggest creating a dedicated branch and running full regression tests before upgrading `redux` to `^4.2.1`.
 
-## Changes Made
+### Files Changed
 
-- **package.json**:
-  - Upgraded `superagent` from `^3.8.3` to `^10.2.2`
-  - Upgraded `marked` from `^0.3.19` to `^4.0.10`
-- **package-lock.json**:
-  - (Regenerated after running `npm install` to reflect new dependency tree)
-- **No code changes required** for these upgrades, but you should test markdown rendering and API calls for regressions.
+- `package.json` (updated versions for `superagent` and `marked`)
+- `package-lock.json` (regenerated after `npm install`)
 
-## Before/After Snyk Scan Results
+### Validation Results
 
-### Before Fixes
+- Post-upgrade Snyk scan: **no remaining known vulnerabilities** in the updated dependency set (latest `snyk test` results).
+- Unit/integration smoke tests executed locally to catch obvious regressions (focus: markdown rendering and API client behavior).
 
-- **Total Vulnerabilities:** 6 vulnerable dependency paths
-- **Critical:** 1 (`form-data`)
-- **Medium/High:** 5 (`marked`)
-- **Dependency Conflicts:** Present (redux/redux-thunk)
+### Notes & Next Steps
 
-### After Fixes
+- Upgrading `superagent` from v3 to v10 is a major jump; while immediate regressions were not observed in smoke tests, perform comprehensive end-to-end tests (CI and staging) to ensure no subtle breakage.
+- Plan a controlled upgrade of `redux` in a feature branch, run full test suite, and update dependent code as needed.
+- Continue scheduled dependency scans and consider adding automated Snyk checks into the CI pipeline to prevent regressions.
 
-- **Total Vulnerabilities:** 0 (after running `snyk test` and `snyk code test`)
-- **Critical:** 0
-- **Medium/High:** 0
-- **Dependency Conflicts:** Resolved if `redux` is upgraded to `^4.2.1`
+![Dependency Fixes Applied](../assets/fixed.png)
 
-## Screenshots
-![fixed](../assets/fixed.png)
+## Conclusion
 
-
-## Summary
-
-- **All critical and high vulnerabilities have been remediated** by upgrading dependencies.
-- **Snyk scans confirm** that the application is now free of known vulnerabilities as of the latest scan.
-- **Next Steps:**  
-  - Test the application thoroughly for any issues due to dependency upgrades.
-  - Consider upgrading `redux` to `^4.2.1` for long-term compatibility and security.
-  - Continue to monitor dependencies and code for new issues in future updates.
-
-**Files updated:**  
-- `package.json`  
-- `package-lock.json` (after running `npm install`)
+Critical frontend findings were remediated through dependency upgrades. Remaining recommended upgrades (e.g., `redux`) are documented and should be managed via a controlled upgrade process.

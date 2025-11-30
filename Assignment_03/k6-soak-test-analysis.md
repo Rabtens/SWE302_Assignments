@@ -62,4 +62,4 @@ The system failed to handle even moderate, sustained load, with 100% of requests
 
 ## Screenshots
 - k6 terminal output
-![k6](./assets/k6_soak.png)
+![alt text](assets/k6-soak.png)

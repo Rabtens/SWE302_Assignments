@@ -78,7 +78,7 @@
 
 ## 8. Screenshots
 - k6 terminal output
-![k6](./assets/k6_load.png)
+![alt text](<assets/Screenshot from 2025-11-30 11-11-07.png>)
 
 
 ## Conclusion 

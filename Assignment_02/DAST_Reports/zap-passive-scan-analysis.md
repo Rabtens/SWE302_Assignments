@@ -1,7 +1,7 @@
 ## Alerts Summary
 
-- **Total Alerts:** 12
-- **Breakdown:**
+- Total alerts observed: **12**
+- Severity breakdown:
   - **High:** 2
   - **Medium:** 3
   - **Low:** 4
@@ -9,40 +9,31 @@
 
 ## High Priority Findings
 
-### 1. Missing Content Security Policy (CSP) Header
-- **Risk Level:** High
-- **URLs Affected:**  
-  - `http://localhost:4100/`
-  - `http://localhost:4100/api/*`
-- **Description:**  
-  The application does not set a Content Security Policy header, increasing the risk of XSS attacks.
-- **CWE/OWASP Reference:**  
-  - CWE-693: Protection Mechanism Failure  
-  - OWASP A6:2017 - Security Misconfiguration
+1) Missing Content Security Policy (CSP)
+- Risk: High
+- Affected: `http://localhost:4100/` and API responses in scope
+- Description: No CSP header was present, which increases the risk of cross-site scripting attacks and unsafe script execution.
+- Recommendation: Implement a restrictive CSP and iterate to add allowed third-party domains as needed.
 
-### 2. Session Cookie Without Secure Flag
-- **Risk Level:** High
-- **URLs Affected:**  
-  - `http://localhost:4100/`
-- **Description:**  
-  Session cookies are set without the `Secure` flag, making them vulnerable to interception over non-HTTPS connections.
-- **CWE/OWASP Reference:**  
-  - CWE-614: Sensitive Cookie in Non-HTTPS Session  
-  - OWASP A3:2017 - Sensitive Data Exposure
+2) Session Cookie Missing `Secure` Flag
+- Risk: High
+- Affected: `http://localhost:4100/` (and any endpoints served over HTTP)
+- Description: Session cookies were observed without the `Secure` attribute; when transmitted over HTTP these can be intercepted.
+- Recommendation: Serve cookies only over HTTPS (`Secure`), set `HttpOnly`, and consider `SameSite` attributes.
 
-## Common Issues Expected
+## Recurring Themes
 
-- **Missing Security Headers:**
-  - Content-Security-Policy (CSP)
-  - X-Frame-Options
-  - X-Content-Type-Options
-  - Strict-Transport-Security
-- **Cookie Security Issues:**
-  - Cookies missing `Secure` and `HttpOnly` flags
-- **Information Disclosure:**
-  - Server version headers exposed (e.g., `X-Powered-By`)
-- **CORS Misconfiguration:**
-  - Access-Control-Allow-Origin set to `*` or missing
+- Common missing headers: CSP, X-Frame-Options, X-Content-Type-Options, Strict-Transport-Security (HSTS)
+- Cookie security: several cookies lack `Secure`/`HttpOnly`/`SameSite` attributes
+- Information exposure: server banners (e.g., `X-Powered-By`) may leak implementation details
+- CORS: ensure `Access-Control-Allow-Origin` is not overly permissive
 
-**Summary:**  
-The ZAP passive scan identified several high and medium risk issues, primarily related to missing security headers and cookie configuration. Addressing these findings will significantly improve the security posture of the application.
+## Impact & Recommended Next Steps
+
+- Address header and cookie issues immediately; these are quick wins with high security ROI.
+- Implement a CSP reporting endpoint during rollout to detect blocked resources before enforcing strict policies.
+- Remove server banner headers and ensure production responses do not reveal internal details.
+
+## Summary
+
+The passive scan highlights configuration gaps that are straightforward to remediate (headers, cookie flags, CORS). Remediating these items will materially improve the application's defense-in-depth posture.

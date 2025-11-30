@@ -66,7 +66,7 @@
 
 ## 7. Screenshot
 - k6 terminal output
-![k6](./assets/k6_stress.png)
+![alt text](assets/stress.png)
 
 
 ## Conclusion: 

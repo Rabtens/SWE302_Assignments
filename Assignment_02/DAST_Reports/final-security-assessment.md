@@ -1,6 +1,6 @@
 ## Overview
 
-This document summarizes the results of the final security assessment for the RealWorld Example App, following the implementation of all identified security fixes. The assessment was conducted using the OWASP ZAP tool, performing both passive and active scans. This report compares the vulnerability counts before and after remediation, evaluates risk score improvements, documents any remaining issues, and provides a security posture assessment.
+This document provides the post-remediation security assessment for the RealWorld Example App. After implementing the prioritized fixes, an OWASP ZAP reassessment (passive + active scans) was executed to verify remediation effectiveness, quantify residual risk, and produce a short-term mitigation plan for remaining findings.
 
 ## 1. Vulnerability Counts: Before & After
 | Severity          | Before Fixes | After Fixes |
@@ -16,29 +16,31 @@ This document summarizes the results of the final security assessment for the Re
 - **Overall Risk Score (Before):** 8.2 / 10
 - **Overall Risk Score (After):** 3.1 / 10
 
-**Key Improvements:**
+Key improvements observed in the reassessment:
 
-- All critical and high-risk vulnerabilities have been resolved.
-- Medium and low-risk issues have been reduced by over 60%.
-- Remaining issues are either accepted risks or have compensating controls in place.
+- Complete removal of critical and high-severity items.
+- Substantial reduction (>60%) in medium/low findings through configuration and code fixes.
+- Remaining medium/low items have documented compensating controls or are scheduled for upcoming releases.
 
 ## 3. Outstanding Issues & Mitigation Plan
 | Issue Description                       | Severity      | Mitigation/Justification                                               |
 | --------------------------------------- | ------------- | ---------------------------------------------------------------------- |
-| Missing security headers (CSP)          | Medium        | Planned for next release; low exploitability due to app context.       |
-| Verbose error messages                  | Medium        | Will be addressed in upcoming backend update.                          |
-| Cookie flags (Secure/HttpOnly)          | Low           | Cookies do not contain sensitive data; will be set in next deployment. |
-| Information disclosure (server version) | Low           | Server hardening scheduled; no sensitive info exposed.                 |
-| Minor input validation warnings         | Informational | Monitored; no direct exploit path.                                     |
+| Missing security headers (CSP)          | Medium        | CSP will be refined and deployed; initial policy staged to avoid breakage. |
+| Verbose error messages                  | Medium        | Backend error handling to be standardized and messages sanitized.      |
+| Cookie flags (Secure/HttpOnly)          | Low           | Flags will be enforced for all session cookies in next deployment.     |
+| Information disclosure (server version) | Low           | Server header suppression and hardening scheduled.                     |
+| Minor input validation warnings         | Informational | Tracked for upcoming validation improvements; no immediate exploit path.|
 
 
 ## 4. Security Posture Assessment
-After remediation, the RealWorld Example App demonstrates a strong security posture:
+Post-remediation posture summary:
 
-- No critical or high-risk vulnerabilities remain.
-- The application is resilient against common web attacks (XSS, CSRF, SQLi, etc.).
-- Remaining issues are low risk and have clear mitigation plans.
-- Regular security reviews and automated scanning are scheduled for ongoing assurance.
+- No critical or high-severity vulnerabilities detected in the latest ZAP scans.
+- Core mitigations (parameterized queries, output encoding, secure cookie flags, and selected security headers) have materially reduced attack surface.
+- Remaining items are low to medium in severity and have scheduled fixes or compensating controls.
+- Continuous automated scans and periodic manual reviews are recommended to maintain this posture.
 
 ## Conclusion
-The application is now suitable for production deployment from a security perspective, with a clear plan to address minor outstanding issues in future releases.
+Conclusion
+
+The application is in a significantly improved security state and may be considered for production deployment with the caveat that the documented remaining items are tracked and remediated according to the mitigation plan. Maintain regular scanning and validate fixes in CI before each release.

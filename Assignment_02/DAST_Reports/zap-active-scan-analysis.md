@@ -1,115 +1,53 @@
 ## Vulnerability Summary
 
-- **Total Vulnerabilities Found:** 7
-- **OWASP Top 10 Mapping:**
-  - A1: Injection (SQL Injection, XSS)
-  - A3: Sensitive Data Exposure
-  - A5: Broken Access Control
-  - A6: Security Misconfiguration
-- **Risk Distribution:**
-  - **Critical:** 1
-  - **High:** 2
-  - **Medium:** 3
-  - **Low:** 1
+- Total issues discovered by active scan: **7**
+- OWASP Top 10 mapping includes Injection (A1), Sensitive Data Exposure (A3), Broken Access Control (A5), and Security Misconfiguration (A6)
 
-## Critical/High Severity Vulnerabilities
+Risk distribution:
 
-### 1. SQL Injection
-- **Risk:** Critical
-- **URLs Affected:**  
-  - `POST http://localhost:8080/api/articles`
-  - `GET http://localhost:8080/api/articles?author=`
-- **CWE:** CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')
-- **OWASP Category:** A1:2017-Injection
-- **Description:**  
-  User input is not properly sanitized, allowing attackers to inject SQL commands.
-- **Attack Details:**  
-  ZAP was able to manipulate the `author` parameter to bypass authentication and retrieve all articles.
-- **Evidence:**  
-  Request: `GET /api/articles?author=' OR 1=1--`  
-  Response: All articles returned, regardless of author.
-- **Impact:**  
-  Attackers can access, modify, or delete data in the database.
-- **Remediation:**  
-  Use parameterized queries or ORM methods to handle user input.
+- **Critical:** 1
+- **High:** 2
+- **Medium:** 3
+- **Low:** 1
 
-### 2. Cross-Site Scripting (XSS)
-- **Risk:** High
-- **URLs Affected:**  
-  - `POST http://localhost:4100/api/articles`
-  - `GET http://localhost:4100/article/<slug>`
-- **CWE:** CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')
-- **OWASP Category:** A7:2017-Cross-Site Scripting (XSS)
-- **Description:**  
-  User-supplied content is rendered without proper escaping, allowing script injection.
-- **Attack Details:**  
-  ZAP injected `<script>alert(1)</script>` in article content, which executed in the browser.
-- **Evidence:**  
-  Article page rendered the injected script.
-- **Impact:**  
-  Attackers can execute arbitrary JavaScript in users' browsers, steal cookies, or perform actions on behalf of users.
-- **Remediation:**  
-  Sanitize and escape all user input before rendering.
+## Notable Findings and Remediation Guidance
 
-### 3. Sensitive Data Exposure (Session Cookie Without Secure Flag)
-- **Risk:** High
-- **URLs Affected:**  
-  - `http://localhost:4100/`
-- **CWE:** CWE-614: Sensitive Cookie in Non-HTTPS Session
-- **OWASP Category:** A3:2017-Sensitive Data Exposure
-- **Description:**  
-  Session cookies are set without the `Secure` flag, making them vulnerable to interception.
-- **Attack Details:**  
-  ZAP detected cookies transmitted over HTTP.
-- **Evidence:**  
-  Set-Cookie header lacks `Secure` attribute.
-- **Impact:**  
-  Attackers on the same network can intercept session cookies.
-- **Remediation:**  
-  Set the `Secure` and `HttpOnly` flags on all cookies.
+1) SQL Injection (Critical)
+- Risk: Critical
+- Affected endpoints: parameterized article queries and creation endpoints
+- Description: Unparameterized query construction allowed injection via search/author parameters
+- Evidence: `GET /api/articles?author=' OR 1=1--` returned results bypassing intended filters
+- Impact: Full read/write access to database rows is possible; data exfiltration and modification
+- Remediation: Adopt parameterized queries / prepared statements or ORM query APIs; add input validation and query whitelisting
 
-## Expected Findings
+2) Cross-Site Scripting (XSS) (High)
+- Risk: High
+- Affected endpoints: article creation and article detail rendering
+- Description: Unsanitized user content was rendered into pages, enabling script execution
+- Evidence: Injected `<script>alert(1)</script>` executed in browser when viewing a crafted article
+- Impact: Account takeover, cookie theft, and unwanted actions in user sessions
+- Remediation: Encode output, sanitize stored content, and use a strict Content-Security-Policy
 
-- **SQL Injection:** Confirmed (see above)
-- **Cross-Site Scripting (XSS):** Confirmed (see above)
-- **Security Misconfiguration:** Missing security headers, directory listing enabled
-- **Sensitive Data Exposure:** Session cookie issues, server version headers exposed
-- **Broken Authentication:** No account lockout on repeated failed logins
-- **Insecure Direct Object References:** Not detected in this scan
-- **Missing Function Level Access Control:** Not detected in this scan
-- **Cross-Site Request Forgery (CSRF):** No CSRF tokens detected on forms
-- **Using Components with Known Vulnerabilities:** None detected by ZAP
-- **Unvalidated Redirects:** Not detected in this scan
+3) Sensitive Data Exposure — Cookie Flags (High)
+- Risk: High
+- Affected scope: session cookies transmitted without `Secure` flag on non-HTTPS responses
+- Evidence: `Set-Cookie` header observed without `Secure` attribute
+- Impact: Session tokens could be intercepted on insecure networks
+- Remediation: Enforce `Secure` and `HttpOnly` flags; redirect HTTP to HTTPS and enable HSTS
 
-## API Security Issues
+## Additional Observations
 
-- **Lack of Rate Limiting:**  
-  No rate limiting detected on login or article creation endpoints.
-- **Verbose Error Messages:**  
-  API returns stack traces on invalid requests.
-- **Information Disclosure:**  
-  Server version and error details exposed in responses.
-- **Authorization Bypass:**  
-  No evidence found in this scan.
-- **Mass Assignment:**  
-  Not detected, but review recommended.
-
-## Frontend Security Issues
-
-- **XSS in Article Content:**  
-  Confirmed (see above)
-- **XSS in Comments:**  
-  Not detected, but review recommended.
-- **DOM-based XSS:**  
-  Not detected in this scan.
-- **Insecure localStorage Usage:**  
-  No sensitive data found in localStorage.
+- Security misconfiguration: missing or weak security headers and directory listings on some static routes
+- Verbose error messages exposing implementation details; sanitize error output in production
+- Rate limiting absent on some endpoints (login, article creation) — recommend throttling and anomaly detection
+- CSRF protections: verify presence of CSRF tokens for state-changing operations or rely on same-site cookies
 
 ## Exported Reports
 
-- **HTML Report:** `zap-active-report.html`
-- **XML Report:** `zap-active-report.xml`
-- **JSON Report:** `zap-active-report.json`
+- `zap-active-report.html`
+- `zap-active-report.xml`
+- `zap-active-report.json`
 
-**Summary:**  
-The ZAP active scan identified several critical and high risk vulnerabilities, including SQL Injection, XSS, and insecure cookie handling. Immediate remediation is required to address these issues and improve the application's security posture.
+## Summary
+
+The active scan identified several high-impact vulnerabilities that must be remediated prior to production deployment. The highest priority fixes are parameterizing database queries, hardening cookie handling and transport security, and sanitizing content rendering to mitigate XSS. Follow-up scans should validate the effectiveness of implemented changes.

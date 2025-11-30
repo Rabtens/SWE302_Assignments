@@ -52,7 +52,7 @@
 
 ## 5. Supporting Evidence
 - k6 terminal output
-![k6](./assets/k6_load.png)
+![alt text](assets/spike-test.png)
 
 ## Conclusion 
 The system is currently unable to handle sudden spikes in traffic, resulting in total service outage and prolonged unavailability. Immediate improvements in scalability, resilience, and resource management are required to support real-world spike scenarios.
